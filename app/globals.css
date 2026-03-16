@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Aerosoldier";
+  src: url("/fonts/AerosoldierSpray_PERSONAL_USE_ONLY.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 245 245 245;
+    --foreground: 13 13 13;
+    --font-logo: "Aerosoldier", system-ui, sans-serif;
+  }
+  body {
+    @apply bg-rev-gray-50 text-rev-gray-900 antialiased;
+    @apply transition-colors duration-300;
+  }
+}
+
+@layer utilities {
+  .font-logo {
+    font-family: var(--font-logo);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes smoke-drift {
+  0%, 100% { opacity: 0.4; transform: translate(0, 0) scale(1); }
+  50% { opacity: 0.6; transform: translate(2%, 1%) scale(1.02); }
+}
+.animate-smoke-drift {
+  animation: smoke-drift 25s ease-in-out infinite;
+}

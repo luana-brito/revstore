@@ -1,0 +1,4 @@
+Para usar sua imagem de fundo (nuvens, raios, atmosfera REV):
+1. Salve a imagem aqui com o nome: hero-bg.png
+2. Na home (app/(store)/page.tsx), use: <RevAnimatedBackground baseImageSrc="/images/hero-bg.png" contained />
+Enquanto não houver imagem, o hero usa um gradiente laranja/escuro.

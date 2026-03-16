@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum ProductType {
+  READY_STOCK   // pronta entrega (ex: chaveiro)
+  MADE_TO_ORDER // por encomenda (chapéu, moletom, blusa)
+}
+
+model Product {
+  id                 String      @id @default(cuid())
+  name               String
+  slug               String      @unique
+  description        String?
+  price              Decimal     @db.Decimal(10, 2)
+  imageUrl           String?
+  productType        ProductType
+  stock              Int         @default(0)
+  requiresSize       Boolean     @default(true)
+  active             Boolean     @default(true)
+  note               String?
+  orderSalesDeadline DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  orderItems         OrderItem[]
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PAYMENT_PENDING_CONFIRMATION
+  BEING_PROCESSED
+  IN_EXECUTION
+  READY_FOR_PICKUP
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+}
+
+enum GcOption {
+  RENOVADAS
+  REDIMIDAS
+  AVIVADOS
+  AMPARADOS
+  ENVIADOS
+  NOT_FROM_TRIBE
+}
+
+model Order {
+  id                      String        @id @default(cuid())
+  protocol                 String        @unique
+  customerName             String
+  customerEmail            String?
+  whatsapp                 String
+  gc                       GcOption
+  paymentMethod            PaymentMethod
+  paymentStatus            PaymentStatus @default(PENDING)
+  orderStatus              OrderStatus   @default(PAYMENT_PENDING_CONFIRMATION)
+  totalAmount              Decimal       @db.Decimal(10, 2)
+  mercadoPagoPaymentId     String?
+  mercadoPagoPreferenceId  String?
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+  items                    OrderItem[]
+}
+
+model OrderItem {
+  id                 String   @id @default(cuid())
+  orderId            String
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id])
+  productNameSnapshot String
+  unitPrice          Decimal  @db.Decimal(10, 2)
+  quantity           Int
+  size               String?
+  createdAt          DateTime @default(now())
+}
+
+model InventoryMovement {
+  id         String   @id @default(cuid())
+  productId  String
+  quantity   Int
+  type       String
+  orderId    String?
+  createdAt  DateTime @default(now())
+}
